@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174b3b">
+<title>إنجاز</title>
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#20352d;--muted:#718078;--line:#e1e8e1;--green:#1c654d;--green2:#e8f2eb;--red:#a33c38;--redbg:#fff0ef;--gold:#b18b45;--shadow:0 8px 28px #173b2810}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.65}
+body.dark{--bg:#111b17;--card:#1b2922;--ink:#e8f0eb;--muted:#a8b8ae;--line:#33443a;--green:#8ac5a5;--green2:#233b2d;--red:#ff9992;--redbg:#412725;--shadow:0 8px 28px #0003}
+header{background:linear-gradient(135deg,#123d30,#28694f);color:#fff;padding:24px 16px 30px;border-radius:0 0 26px 26px}
+.wrap{max-width:850px;margin:auto;padding:0 14px}header .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-size:29px;font-weight:bold;letter-spacing:.5px}.sub{opacity:.85;font-size:13px}
+header button{background:#ffffff20;color:#fff;border:1px solid #ffffff50}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:var(--green);color:white}
+button.secondary{background:var(--green2);color:var(--green)}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:var(--redbg);color:var(--red)}button.small{padding:6px 9px;font-size:13px}
+main{padding:16px 0 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:var(--muted);font-size:13px}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:16px;margin:0}
+select,input,textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-width:0}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--green2);border-radius:14px;padding:12px}.stat b{font-size:22px;color:var(--green)}
+.progress{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:#3b9b6d;width:0}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 10px}.tabs button{white-space:nowrap;flex:1}
+.task{border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0;background:var(--card)}
+.task.done{border-color:#8dbda0}.task.failed{border-color:#d69a96}
+.taskname{font-weight:bold;flex:1}.tasktime{font-size:12px;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:13px;padding:7px 11px}
+.status{font-size:12px;padding:3px 8px;border-radius:20px;background:var(--green2);color:var(--green)}
+.status.bad{background:var(--redbg);color:var(--red)}
+.reason{margin-top:9px}.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modalbox{background:var(--card);color:var(--ink);width:min(500px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:18px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.brand{font-size:25px}.task .row{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><div class="brand">إنجاز</div><div class="sub">تنظيم يومك ومتابعة إنجازك</div></div><button class="small" onclick="toggleTheme()">☼ / ☾</button></div>
+ <div style="margin-top:18px"><div id="dateLine" style="font-weight:bold"></div><div class="sub" id="gregLine"></div></div>
+</div></header>
+<main class="wrap">
+ <section class="card">
+  <div class="row between"><h2>برنامج اليوم</h2><span class="status" id="scheduleLabel">جدول المركز</span></div>
+  <label for="dayType">نوع اليوم</label><select id="dayType" onchange="changeDayType()"><option value="regular">غير إجازة</option><option value="vacation">إجازة</option></select>
+  <div class="muted" id="weekdayNote"></div>
+  <div class="grid" style="margin-top:12px">
+   <div class="stat"><div class="muted">نسبة الإنجاز</div><b id="percent">٠٪</b><div class="progress"><span id="bar"></span></div></div>
+   <div class="stat"><div class="muted">المهام المنجزة</div><b id="counts">٠ / ٠</b></div>
+  </div>
+ </section>
+ <div class="tabs">
+  <button onclick="showTab('today')" id="tabToday">المهام</button>
+  <button class="secondary" onclick="showTab('reports')">التقارير</button>
+  <button class="secondary" onclick="showTab('history')">السجل</button>
+  <button class="secondary" onclick="showTab('profile')">ملفي</button>
+  <button class="secondary" onclick="showTab('settings')">الإعدادات</button>
+ </div>
+ <section id="today">
+  <div class="row between"><h2 id="listTitle">مهام اليوم</h2><button onclick="openTask()">＋ إضافة مهمة</button></div>
+  <div class="muted">اختر «صح» عند التنفيذ، أو «خطأ» واكتب العذر. الأوقات مخفية حتى تطلب إظهارها.</div>
+  <div id="taskList"></div>
+ </section>
+ <section id="reports" class="hidden">
+  <div class="card"><h2>ملخص اليوم</h2><div id="todayReport"></div></div>
+  <div class="card"><h2>ملخص آخر ٧ أيام</h2><div id="weekReport"></div></div>
+  <div class="card"><h2>ملخص الشهر</h2><div id="monthReport"></div></div>
+ </section>
+ <section id="history" class="hidden"><div class="card"><h2>سجل الأيام السابقة</h2><div id="historyList"></div></div></section>
+ <section id="profile" class="hidden">
+  <div class="card"><h2>الملف الشخصي</h2>
+   <label>الاسم</label><input id="pName" placeholder="اكتب اسمك">
+   <label>العمر</label><input id="pAge" type="number" min="1">
+   <label>تاريخ الميلاد</label><input id="pBirth" type="date">
+   <label>بداية الالتزام</label><input id="pStart" type="date">
+   <label>نبذة شخصية</label><textarea id="pBio" rows="3"></textarea>
+   <button onclick="saveProfile()">حفظ الملف الشخصي</button>
+  </div>
+ </section>
+ <section id="settings" class="hidden">
+  <div class="card"><h2>الإعدادات</h2>
+   <label>تغيير رمز قفل التطبيق (اتركه فارغًا لإلغاء القفل)</label><input id="pinInput" inputmode="numeric" maxlength="8" placeholder="رمز من ٤ إلى ٨ أرقام">
+   <button onclick="savePin()">حفظ الرمز</button>
+   <p class="muted">القفل داخل هذه الصفحة حماية بسيطة، وليس تشفيرًا للبيانات.</p>
+   <button class="secondary" onclick="notifyPermission()">تفعيل إذن التنبيهات</button>
+   <p class="muted">التنبيهات في هذا الملف تعمل عندما يكون التطبيق/الصفحة مفتوحًا. للتنبيهات المضمونة وهو مغلق نحتاج لاحقًا إلى نسخة أندرويد فعلية مع خدمة تنبيهات.</p>
+   <button class="danger" onclick="exportData()">تصدير نسخة احتياطية</button>
+   <label>استعادة نسخة احتياطية</label><input type="file" id="restoreFile" accept="application/json" onchange="restoreData(event)">
+  </div>
+ </section>
+</main>
+<footer>إنجاز — تُحفظ بياناتك على هذا الجهاز في المتصفح</footer>
+<div id="modal" class="modal hidden"><div class="modalbox">
+ <div class="row between"><h2 id="modalTitle">إضافة مهمة</h2><button class="ghost small" onclick="closeModal()">إغلاق</button></div>
+ <label>اسم المهمة</label><input id="taskName" placeholder="مثال: قراءة كتاب">
+ <label>موعد المهمة (اختياري)</label><input id="taskTime" placeholder="مثال: بعد صلاة الظهر">
+ <label>تفاصيل المهمة (اختياري)</label><textarea id="taskDetails" rows="2"></textarea>
+ <label class="row"><input id="taskReminder" type="checkbox" style="width:auto"> تذكير عند الموعد (أثناء فتح التطبيق)</label>
+ <div class="row" style="margin-top:14px"><button onclick="saveTask()">حفظ المهمة</button><button class="ghost" onclick="closeModal()">إلغاء</button></div>
+</div></div>
+<div id="lockModal" class="modal hidden"><div class="modalbox"><h2>قفل إنجاز</h2><p>أدخل الرمز السري للمتابعة</p><input id="unlockPin" type="password" inputmode="numeric"><button style="margin-top:12px" onclick="unlock()">فتح التطبيق</button><p id="lockError" class="muted"></p></div></div>
+<script>
+const KEY='injaz_app_v1';
+const defaultLists={
+ center:[
+ ['الورد اليومي — جزء واحد','بعد صلاة الظهر'],['أذكار الصباح','بعد الفجر'],['أذكار المساء','بعد العصر'],['ذكر الله والاستغفار والآداب العامة','طوال اليوم'],['قيام الليل 30 دقيقة','بعد الأذان الأول للفجر'],['صلاة الضحى','في استراحة الجامعة'],['النوافل القبلية والبعدية','قبل الصلوات وبعدها'],['صيام الاثنين والخميس','يوم الاثنين والخميس'],['تسميع الدروس','حسب جدول المركز'],['حفظ وتسميع 6 أبيات من متن صفوة الزبد','بعد الدرس الثاني أو بعد العشاء'],['قراءة كتاب أو مقرر آخر','9:00 – 9:30'],['مراجعة الجامعة','9:30 – 10:30'],['التحضير','بعد 10:30'],['النوم','11:00'],['عدم الوقوع في العادة السرية، وعدم مشاهدة الحرام',''],['عدم الغيبة','']
+ ],
+ friday:[
+ ['الورد القرآني — جزآن','بعد الفجر، وبعد تسميع الإجازة، وقبل صلاة الجمعة'],['تسميع الإجازة','بعد العصر'],['أذكار الصباح والمساء','بعد الفجر والعصر'],['ذكر الله والاستغفار والآداب العامة','طوال اليوم'],['حفظ وتسميع 10 أبيات من الشاطبية مع ربط السابق','بعد المغرب'],['قيام الليل نصف ساعة','قبل النوم'],['صلاة الضحى','في المسجد'],['النوافل القبلية والبعدية','قبل الصلوات وبعدها'],['عدم الوقوع في العادة السرية، وعدم مشاهدة الحرام',''],['عدم الغيبة','']
+ ],
+ saturday:[
+ ['الورد جزآن','بعد الظهر وبعد تسميع المتن'],['تسميع الإجازة','بعد الفجر'],['أذكار الصباح والمساء','بعد الفجر والعصر'],['ذكر الله والاستغفار والآداب العامة','طوال اليوم'],['قيام الليل نصف ساعة','قبل النوم'],['صلاة الضحى','في المسجد'],['النوافل القبلية والبعدية','قبل الصلوات وبعدها'],['ربط الشرح','حسب البرنامج'],['ربط المتن','حسب البرنامج'],['تسميع المتن 6 أبيات','حسب البرنامج'],['قراءة كتاب أو مقرر آخر','نصف ساعة'],['مراجعة الجامعة','ساعة الجامعة'],['التحضير','قبل النوم'],['النوم','11:00'],['عدم الوقوع في العادة السرية، وعدم مشاهدة الحرام',''],['عدم الغيبة','']
+ ],
+ vacation:[
+ ['الورد جزآن','بعد الفجر، وبعد تسميع الإجازة، وقبل الجمعة'],['تسميع الإجازة','بعد العصر'],['أذكار الصباح والمساء','بعد الفجر والعصر'],['ذكر الله والاستغفار والآداب العامة','طوال اليوم'],['قيام الليل نصف ساعة','قبل النوم'],['صلاة الضحى','أي مكان وأي وقت'],['النوافل القبلية والبعدية','قبل الصلوات وبعدها'],['مراجعة الشرح 40 دقيقة','8:00 – 8:40'],['حفظ 10 أبيات من الشاطبية وربط السابق','بعد المغرب'],['التحضير','قبل النوم'],['عدم الوقوع في العادة السرية، وعدم مشاهدة الحرام',''],['عدم الغيبة','']]
+};
+let data=load(), editId=null, activeTab='today';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseKey(k){let [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}
+function weekday(d=new Date()){return ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]}
+function hijri(d){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return ''}}
+function scheduleKey(){if(currentType()==='vacation')return 'vacation';let n=new Date().getDay();return n===5?'friday':n===6?'saturday':'center'}
+function currentType(){return data.types?.[dayKey()]||document.getElementById('dayType')?.value||'regular'}
+function ensure(){let k=dayKey(),s=scheduleKey();data.types=data.types||{};if(!data.types[k])data.types[k]=document.getElementById('dayType').value||'regular';data.entries=data.entries||{};data.entries[k]=data.entries[k]||{};data.custom=data.custom||{};data.custom[s]=data.custom[s]||[];return {k,s}}
+function taskArray(s){let hidden=data.deleted?.[s]||[];let base=(defaultLists[s]||[]).map((x,i)=>{let id='d'+s+i;return {id,name:x[0],time:x[1],details:'',reminder:false,base:true,...(data.overrides?.[s]?.[id]||{})}}).filter(t=>!hidden.includes(t.id));return [...base,...(data.custom?.[s]||[]) ]}
+function render(){
+ let d=new Date();document.getElementById('dateLine').textContent=weekday(d)+'، '+hijri(d);document.getElementById('gregLine').textContent=d.toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'});
+ let {k,s}=ensure();let label={center:'جدول المركز',friday:'جدول الجمعة',saturday:'جدول السبت',vacation:'جدول الإجازة'}[s];
+ document.getElementById('scheduleLabel').textContent=label;document.getElementById('weekdayNote').textContent='اليوم: '+weekday(d)+' — يمكنك تغيير نوع اليوم أعلاه.';document.getElementById('listTitle').textContent=label;
+ let tasks=taskArray(s), entries=data.entries[k]||{}, done=tasks.filter(t=>entries[t.id]?.status==='done').length,failed=tasks.filter(t=>entries[t.id]?.status==='failed').length, total=tasks.length, pct=total?Math.round(done/total*100):0;
+ document.getElementById('percent').textContent=pct+'٪';document.getElementById('bar').style.width=pct+'%';document.getElementById('counts').textContent=done+' / '+total;
+ let list=document.getElementById('taskList');list.innerHTML='';
+ tasks.forEach((t,i)=>{let e=entries[t.id]||{},div=document.createElement('div');div.className='task '+(e.status==='done'?'done':e.status==='failed'?'failed':'');
+ let title=document.createElement('div');title.className='row between';let name=document.createElement('div');name.className='taskname';name.textContent=t.name;title.append(name);
+ if(e.status==='done'||e.status==='failed'){let st=document.createElement('span');st.className='status '+(e.status==='failed'?'bad':'');st.textContent=e.status==='done'?'تم التنفيذ':'لم يتم التنفيذ';title.append(st)}
+ div.append(title);
+ let meta=document.createElement('div');meta.className='row between';let time=document.createElement('span');time.className='tasktime';time.textContent=t.details||'';meta.append(time);
+ if(t.time){let tb=document.createElement('button');tb.className='ghost small';tb.textContent='إظهار الوقت';tb.onclick=()=>{time.textContent=time.textContent===t.time?'':t.time;tb.textContent=time.textContent?'إخفاء الوقت':'إظهار الوقت'};meta.append(tb)}
+ div.append(meta);
+ if(e.status==='failed'){let r=document.createElement('div');r.className='reason muted';r.textContent='العذر: '+(e.reason||'');div.append(r)}
+ let acts=document.createElement('div');acts.className='actions';let yes=document.createElement('button');yes.textContent='✓ صح';yes.onclick=()=>setStatus(t.id,'done');let no=document.createElement('button');no.className='danger';no.textContent='✕ خطأ';no.onclick=()=>setStatus(t.id,'failed');acts.append(yes,no);
+ let edit=document.createElement('button');edit.className='secondary';edit.textContent='تعديل';edit.onclick=()=>openTask(t);acts.append(edit);
+ let up=document.createElement('button');up.className='ghost small';up.textContent='↑';up.title='رفع المهمة';up.onclick=()=>moveTask(s,t.id,-1);let down=document.createElement('button');down.className='ghost small';down.textContent='↓';down.title='خفض المهمة';down.onclick=()=>moveTask(s,t.id,1);acts.append(up,down);
+ let del=document.createElement('button');del.className='danger small';del.textContent='حذف';del.onclick=()=>deleteTask(s,t.id);acts.append(del)
+ div.append(acts);
+ if(e.status==='failed'&&e.reason===''){let inp=document.createElement('textarea');inp.className='reason';inp.placeholder='اكتب العذر حتى يُحفظ تسجيل عدم التنفيذ';inp.rows=2;let save=document.createElement('button');save.className='small';save.textContent='حفظ العذر';save.onclick=()=>{if(!inp.value.trim()){alert('يرجى كتابة العذر أولًا');return}data.entries[k][t.id].reason=inp.value.trim();persist();render()};div.append(inp,save)}
+ list.append(div)
+ });
+ renderReports();renderHistory();
+}
+function setStatus(id,status){let {k}=ensure();data.entries[k]=data.entries[k]||{};if(status==='failed'){let reason=prompt('ما عذر عدم تنفيذ المهمة؟');if(reason===null)return;if(!reason.trim()){alert('لا يمكن تسجيل خطأ دون كتابة العذر');return}data.entries[k][id]={status,reason:reason.trim()}}else data.entries[k][id]={status,reason:''};persist();render()}
+function changeDayType(){let k=dayKey();data.types=data.types||{};data.types[k]=document.getElementById('dayType').value;persist();render()}
+function openTask(t=null){editId=t?.id||null;document.getElementById('modalTitle').textContent=t?'تعديل المهمة':'إضافة مهمة جديدة';document.getElementById('taskName').value=t?.name||'';document.getElementById('taskTime').value=t?.time||'';document.getElementById('taskDetails').value=t?.details||'';document.getElementById('taskReminder').checked=!!t?.reminder;document.getElementById('modal').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+function saveTask(){let name=document.getElementById('taskName').value.trim();if(!name){alert('اكتب اسم المهمة');return}let {s}=ensure();data.custom=data.custom||{};data.custom[s]=data.custom[s]||[];let old=editId?taskArray(s).find(x=>x.id===editId):null;let obj={id:editId||('c'+Date.now()),name,time:document.getElementById('taskTime').value.trim(),details:document.getElementById('taskDetails').value.trim(),reminder:document.getElementById('taskReminder').checked,base:!!old?.base};if(editId&&old?.base){data.overrides=data.overrides||{};data.overrides[s]=data.overrides[s]||{};data.overrides[s][editId]=obj}else if(editId){let idx=data.custom[s].findIndex(x=>x.id===editId);if(idx>=0)data.custom[s][idx]=obj;else data.custom[s].push(obj)}else data.custom[s].push(obj);persist();closeModal();render()}
+function deleteTask(s,id){if(!confirm('هل تريد حذف هذه المهمة؟'))return;let t=taskArray(s).find(x=>x.id===id);if(t?.base){data.deleted=data.deleted||{};data.deleted[s]=data.deleted[s]||[];data.deleted[s].push(id)}else data.custom[s]=(data.custom[s]||[]).filter(x=>x.id!==id);persist();render()}
+function moveTask(s,id,dir){let arr=data.custom?.[s]||[],i=arr.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];persist();render()}
+function showTab(t){activeTab=t;['today','reports','history','profile','settings'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==t));if(t==='profile')loadProfile();render()}
+function allHistory(){return data.entries||{}}
+function renderReports(){let k=dayKey(),entries=data.entries?.[k]||{},s=scheduleKey(),tasks=taskArray(s),done=tasks.filter(t=>entries[t.id]?.status==='done').length,failed=tasks.filter(t=>entries[t.id]?.status==='failed').length;document.getElementById('todayReport').textContent=`المنجزة: ${done} — غير المنجزة: ${failed} — غير المسجلة: ${tasks.length-done-failed}`;
+ let now=new Date(),keys=Object.keys(allHistory()).sort().filter(x=>(now-parseKey(x))/86400000<7&&parseKey(x)<=now);let wd=0,wf=0;keys.forEach(x=>Object.values(data.entries[x]).forEach(e=>{if(e.status==='done')wd++;if(e.status==='failed')wf++}));document.getElementById('weekReport').textContent=`المنجزة: ${wd} — غير المنجزة: ${wf}`;
+ let month=dayKey().slice(0,7),md=0,mf=0;Object.keys(allHistory()).filter(x=>x.startsWith(month)).forEach(x=>Object.values(data.entries[x]).forEach(e=>{if(e.status==='done')md++;if(e.status==='failed')mf++}));document.getElementById('monthReport').textContent=`المنجزة: ${md} — غير المنجزة: ${mf}`}
+function renderHistory(){let el=document.getElementById('historyList');el.innerHTML='';let keys=Object.keys(allHistory()).sort().reverse();if(!keys.length){el.textContent='لا توجد سجلات سابقة بعد.';return}keys.forEach(k=>{let d=document.createElement('div');d.className='task';let vals=Object.values(data.entries[k]||{}),a=vals.filter(e=>e.status==='done').length,b=vals.filter(e=>e.status==='failed').length;d.textContent=k+' — المنجزة: '+a+' — غير المنجزة: '+b;el.append(d)})}
+function loadProfile(){let p=data.profile||{};['Name','Age','Birth','Start','Bio'].forEach(x=>document.getElementById('p'+x).value=p[x.toLowerCase()]||'')}
+function saveProfile(){data.profile={name:pName.value,age:pAge.value,birth:pBirth.value,start:pStart.value,bio:pBio.value};persist();alert('تم حفظ الملف الشخصي')}
+function toggleTheme(){document.body.classList.toggle('dark');data.dark=document.body.classList.contains('dark');persist()}
+function savePin(){let p=document.getElementById('pinInput').value.trim();if(p&&(!/^\d{4,8}$/.test(p))){alert('اجعل الرمز من ٤ إلى ٨ أرقام');return}data.pin=p;persist();alert(p?'تم حفظ الرمز':'تم إلغاء الرمز')}
+function unlock(){if(unlockPin.value===data.pin){lockModal.classList.add('hidden')}else lockError.textContent='الرمز غير صحيح'}
+function notifyPermission(){if(!('Notification'in window)){alert('المتصفح لا يدعم التنبيهات');return}Notification.requestPermission().then(x=>alert('حالة التنبيهات: '+x))}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='injaz-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);persist();alert('تمت استعادة النسخة');location.reload()}catch(e){alert('الملف غير صالح')}};r.readAsText(f)}
+(function init(){if(data.dark)document.body.classList.add('dark');let k=dayKey();if(data.types?.[k])dayType.value=data.types[k];else data.types={...(data.types||{}),[k]:dayType.value};if(data.pin){lockModal.classList.remove('hidden')}render()})();
+</script>
+</body></html>
