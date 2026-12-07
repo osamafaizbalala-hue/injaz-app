@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174b3b">
+<title>إنجاز</title>
+<style>
+:root{
+--bg:#f3f6f1;--card:#fff;--ink:#20372c;--muted:#748278;
+--green:#176447;--soft:#e7f1e9;--gold:#bd9855;
+--red:#a33c38;--line:#dfe8df;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial;line-height:1.7}
+body.dark{--bg:#101b15;--card:#1c2b22;--ink:#e9f1eb;--muted:#a9b8ad;--green:#8bc5a2;--soft:#293e30;--line:#35473b;--red:#ffaaa0}
+header{background:linear-gradient(140deg,#103b2c,#267453);color:white;padding:24px 17px;border-radius:0 0 27px 27px}
+.wrap{max-width:900px;margin:auto;padding:0 13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-size:30px;font-weight:bold}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:11px;padding:10px 14px;background:var(--green);color:white;cursor:pointer}
+button.alt{background:var(--soft);color:var(--green)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button.red{background:#f9e9e7;color:var(--red)}
+main{padding:14px 0 45px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:16px;margin:0}
+.muted{font-size:13px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:var(--soft);border-radius:13px;padding:12px}
+.stat b{font-size:24px;color:var(--green)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+label{display:block;color:var(--muted);font-size:13px;margin:9px 0 4px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 10px}
+.tabs button{white-space:nowrap;flex:1;min-width:max-content}
+.hidden{display:none!important}
+.task{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0}
+.task.done{border-color:#76ae89}
+.task.failed{border-color:#d88e89}
+.task.partial{border-color:var(--gold)}
+.taskname{font-weight:bold;flex:1}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions button{font-size:12px;padding:7px 10px}
+.tag{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--soft);color:var(--green);font-size:12px}
+.progress{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}
+.progress span{display:block;height:100%;background:#3a9a69}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.modalbox{background:var(--card);padding:18px;border-radius:18px;width:min(500px,100%);max-height:90vh;overflow:auto}
+.prayer{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:480px){.brand{font-size:25px}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top">
+<div><div class="brand">إنجاز</div><div class="muted" style="color:#e0eee5">خطواتك اليومية نحو الأفضل</div></div>
+<button onclick="theme()">☼ / ☾</button>
+</div>
+<div style="margin-top:17px;font-weight:bold" id="hijri"></div>
+<div class="muted" style="color:#e0eee5" id="greg"></div>
+</div>
+</header>
+
+<main class="wrap">
+<section class="card">
+<div class="row between"><h2>لوحة إنجاز اليوم</h2><span class="tag" id="scheduleName"></span></div>
+<label>نوع اليوم</label>
+<select id="dayType" onchange="changeType()">
+<option value="regular">يوم عادي</option>
+<option value="vacation">إجازة</option>
+</select>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><div class="muted">نسبة الإنجاز</div><b id="percent">٠٪</b><div class="progress"><span id="bar"></span></div></div>
+<div class="stat"><div class="muted">المهام المكتملة</div><b id="counts">٠ / ٠</b></div>
+<div class="stat"><div class="muted">المنجزة</div><b id="doneCount">٠</b></div>
+<div class="stat"><div class="muted">المتبقية والجزئية</div><b id="remaining">٠</b></div>
+</div>
+</section>
+
+<div class="tabs">
+<button onclick="tab('today')">المهام</button>
+<button class="alt" onclick="tab('prayers')">النوافل</button>
+<button class="alt" onclick="tab('calendar')">التقويم</button>
+<button class="alt" onclick="tab('reports')">التقارير</button>
+<button class="alt" onclick="tab('history')">السجل</button>
+<button class="alt" onclick="tab('profile')">ملفي</button>
+<button class="alt" onclick="tab('settings')">الإعدادات</button>
+</div>
+
+<section id="today">
+<div class="row between"><h2>مهام اليوم</h2><button onclick="openTask()">＋ مهمة جديدة</button></div>
+<div class="muted">سجّل حالة كل مهمة: تم التنفيذ، لم يتم، أو تم جزئيًا.</div>
+<div id="tasks"></div>
+</section>
+
+<section id="prayers" class="hidden">
+<div class="card">
+<h2>النوافل القبلية والبعدية</h2>
+<div class="muted">تابع نوافلك لكل صلاة بصورة مستقلة.</div>
+<div id="prayerList"></div>
+</div>
+</section>
+
+<section id="calendar" class="hidden">
+<div class="card">
+<h2>تقويم الأيام</h2>
+<div class="row between">
+<button class="alt" onclick="monthMove(-1)">السابق</button>
+<b id="monthTitle"></b>
+<button class="alt" onclick="monthMove(1)">التالي</button>
+</div>
+<div class="grid" id="calendarGrid" style="margin-top:12px"></div>
+<div id="selectedDay" class="muted" style="margin-top:12px"></div>
+</div>
+</section>
+
+<section id="reports" class="hidden">
+<div class="card"><h2>تقرير اليوم</h2><div id="todayReport"></div></div>
+<div class="card"><h2>تقرير الأسبوع</h2><div id="weekReport"></div></div>
+<div class="card"><h2>تقرير الشهر</h2><div id="monthReport"></div></div>
+</section>
+
+<section id="history" class="hidden">
+<div class="card"><h2>سجل الإنجازات</h2><div id="historyList"></div></div>
+</section>
+
+<section id="profile" class="hidden">
+<div class="card">
+<h2>الملف الشخصي</h2>
+<label>الاسم</label><input id="pName" placeholder="اسمك">
+<label>العمر</label><input id="pAge" type="number">
+<label>نبذة شخصية</label><textarea id="pBio"></textarea>
+<button onclick="saveProfile()">حفظ الملف</button>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="card">
+<h2>الإعدادات والنسخ الاحتياطي</h2>
+<label>رمز القفل (٤ إلى ٨ أرقام)</label><input id="pin" inputmode="numeric">
+<button onclick="savePin()">حفظ رمز القفل</button>
+<hr style="border-color:var(--line);margin:15px 0">
+<button onclick="backup()">تصدير نسخة احتياطية</button>
+<label>استعادة نسخة احتياطية</label>
+<input type="file" id="restoreFile" accept=".json">
+<button class="alt" onclick="restore()">استعادة البيانات</button>
+<button class="alt" onclick="exportCSV()">تصدير سجل المهام CSV</button>
+<p class="muted">بياناتك محفوظة محليًا على الجهاز. احتفظ بنسخة احتياطية خارج الهاتف أيضًا.</p>
+</div>
+</section>
+</main>
+
+<div class="modal hidden" id="modal">
+<div class="modalbox">
+<div class="row between"><h2 id="modalTitle">إضافة مهمة</h2><button class="ghost" onclick="closeModal()">إغلاق</button></div>
+<label>اسم المهمة</label><input id="taskName">
+<label>الوقت</label><input id="taskTime" placeholder="مثال: بعد الظهر">
+<label>التفاصيل</label><textarea id="taskDetails"></textarea>
+<div class="row" style="margin-top:12px">
+<button onclick="saveTask()">حفظ</button><button class="ghost" onclick="closeModal()">إلغاء</button>
+</div>
+</div>
+</div>
+
+<footer>إنجاز — تنظيم الوقت ومحاسبة النفس</footer>
+
+<script>
+const KEY='injaz_app_v1';
+const defaults={
+center:[
+['الورد اليومي — جزء واحد','بعد صلاة الظهر'],
+['أذكار الصباح','بعد الفجر'],
+['أذكار المساء','بعد العصر'],
+['ذكر الله والاستغفار والآداب العامة','طوال اليوم'],
+['قيام الليل 30 دقيقة','بعد الأذان الأول للفجر'],
+['صلاة الضحى','في استراحة الجامعة'],
+['النوافل القبلية والبعدية','قبل الصلوات وبعدها'],
+['صيام الاثنين والخميس','يوم الاثنين والخميس'],
+['تسميع الدروس','حسب جدول المركز'],
+['حفظ وتسميع 6 أبيات من متن صفوة الزبد','بعد الدرس الثاني أو بعد العشاء'],
+['قراءة كتاب أو مقرر آخر','9:00 – 9:30'],
+['مراجعة الجامعة','9:30 – 10:30'],
+['التحضير','بعد 10:30'],
+['النوم','11:00'],
+['عدم الوقوع في العادة السرية، وعدم مشاهدة الحرام',''],
+['عدم الغيبة','']
+],
+friday:[
+['الورد القرآني — جزآن','بعد الفجر، وبعد تسميع الإجازة، وقبل الجمعة'],
+['تسميع الإجازة','بعد العصر'],
+['أذكار الصباح والمساء','بعد الفجر والعصر'],
+['ذكر الله والاستغفار والآداب العامة','طوال اليوم'],
+['حفظ وتسميع 10 أبيات من الشاطبية مع ربط السابق','بعد المغرب'],
+['قيام الليل نصف ساعة','قبل النوم'],
+['صلاة الضحى','في المسجد'],
+['النوافل القبلية والبعدية','قبل الصلوات وبعدها'],
+['عدم الوقوع في العادة السرية، وعدم مشاهدة الحرام',''],
+['عدم الغيبة','']
+],
+saturday:[
+['الورد جزآن','بعد الظهر وبعد تسميع المتن'],
+['تسميع الإجازة','بعد الفجر'],
+['أذكار الصباح والمساء','بعد الفجر والعصر'],
+['ذكر الله والاستغفار والآداب العامة','طوال اليوم'],
+['قيام الليل نصف ساعة','قبل النوم'],
+['صلاة الضحى','في المسجد'],
+['النوافل القبلية والبعدية','قبل الصلوات وبعدها'],
+['ربط الشرح','حسب البرنامج'],
+['ربط المتن','حسب البرنامج'],
+['تسميع المتن 6 أبيات','حسب البرنامج'],
+['قراءة كتاب أو مقرر آخر','نصف ساعة'],
+['مراجعة الجامعة','ساعة الجامعة'],
+['التحضير','قبل النوم'],
+['النوم','11:00'],
+['عدم الوقوع في العادة السرية، وعدم مشاهدة الحرام',''],
+['عدم الغيبة','']
+],
+vacation:[
+['الورد جزآن','بعد الفجر، وبعد تسميع الإجازة، وقبل الجمعة'],
+['تسميع الإجازة','بعد العصر'],
+['أذكار الصباح والمساء','بعد الفجر والعصر'],
+['ذكر الله والاستغفار والآداب العامة','طوال اليوم'],
+['قيام الليل نصف ساعة','قبل النوم'],
+['صلاة الضحى','أي مكان وأي وقت'],
+['النوافل القبلية والبعدية','قبل الصلوات وبعدها'],
+['مراجعة الشرح 40 دقيقة','8:00 – 8:40'],
+['حفظ 10 أبيات من الشاطبية وربط السابق','بعد المغرب'],
+['التحضير','قبل النوم'],
+['عدم الوقوع في العادة السرية، وعدم مشاهدة الحرام',''],
+['عدم الغيبة','']
+]};
+const prayers=['الفجر','الظهر','العصر','المغرب','العشاء'];
+let data=loadData(),editing=null,calDate=new Date();
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function key(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dayName(d=new Date()){return ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]}
+function hijri(d){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return ''}}
+function schedule(){
+if(type()==='vacation')return 'vacation';
+let n=new Date().getDay();
+return n===5?'friday':n===6?'saturday':'center';
+}
+function type(){return data.types?.[key()]||document.getElementById('dayType').value||'regular'}
+function tasks(){
+let s=schedule(),base=defaults[s].map((x,i)=>({id:'d'+s+i,name:x[0],time:x[1],base:true,...(data.overrides?.[s]?.['d'+s+i]||{})}));
+let removed=data.deleted?.[s]||[];
+return [...base.filter(t=>!removed.includes(t.id)),...(data.custom?.[s]||[])];
+}
+function entry(){data.entries=data.entries||{};data.entries[key()]=data.entries[key()]||{};return data.entries[key()]}
+function render(){
+let d=new Date(),s=schedule(),arr=tasks(),en=entry();
+document.getElementById('hijri').textContent=dayName(d)+' — '+hijri(d);
+document.getElementById('greg').textContent=d.toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'});
+document.getElementById('scheduleName').textContent={center:'جدول المركز',friday:'الجمعة',saturday:'السبت',vacation:'الإجازة'}[s];
+document.getElementById('dayType').value=type();
+let done=arr.filter(t=>en[t.id]?.status==='done').length;
+let partial=arr.filter(t=>en[t.id]?.status==='partial').length;
+let failed=arr.filter(t=>en[t.id]?.status==='failed').length;
+let pct=arr.length?Math.round((done+partial*.5)/arr.length*100):0;
+document.getElementById('percent').textContent=pct+'٪';
+document.getElementById('bar').style.width=pct+'%';
+document.getElementById('counts').textContent=done+' / '+arr.length;
+document.getElementById('doneCount').textContent=done;
+document.getElementById('remaining').textContent=arr.length-done;
+let box=document.getElementById('tasks');box.innerHTML='';
+arr.forEach(t=>{
+let e=en[t.id]||{},div=document.createElement('div');
+div.className='task '+(e.status||'');
+let title=document.createElement('div');title.className='row between';
+let nm=document.createElement('div');nm.className='taskname';nm.textContent=t.name;title.append(nm);
+if(e.status){let tag=document.createElement('span');tag.className='tag';tag.textContent={done:'تم التنفيذ',failed:'لم يتم التنفيذ',partial:'تم جزئيًا'}[e.status];title.append(tag)}
+div.append(title);
+let tm=document.createElement('div');tm.className='muted';tm.textContent=t.time||'';div.append(tm);
+if(t.details){let dt=document.createElement('div');dt.className='muted';dt.textContent=t.details;div.append(dt)}
+if(e.status==='failed'||e.status==='partial'){
+let r=document.createElement('div');r.className='muted';r.textContent=(e.status==='failed'?'العذر: ':'ما تم إنجازه: ')+(e.reason||'');div.append(r)
+}
+let actions=document.createElement('div');actions.className='actions';
+[['تم','done'],['لم يتم','failed'],['جزئي','partial']].forEach(([label,status])=>{
+let b=document.createElement('button');b.className=status==='failed'?'red':status==='partial'?'alt':'';
+b.textContent=label;b.onclick=()=>setStatus(t.id,status);actions.append(b)
+});
+let edit=document.createElement('button');edit.className='ghost';edit.textContent='تعديل';edit.onclick=()=>openTask(t);actions.append(edit);
+let del=document.createElement('button');del.className='red';del.textContent='حذف';del.onclick=()=>deleteTask(t.id);actions.append(del);
+div.append(actions);box.append(div);
+});
+renderPrayer();renderReports();renderHistory();renderCalendar();
+}
+function setStatus(id,status){
+let reason='';
+if(status!=='done'){
+reason=prompt(status==='failed'?'ما عذر عدم التنفيذ؟':'ما الجزء الذي أنجزته؟') ;
+if(reason===null)return;
+if(!reason.trim()){alert('اكتب التفاصيل أولًا');return}
+}
+entry()[id]={status,reason};save();render();
+}
+function changeType(){data.types=data.types||{};data.types[key()]=dayType.value;save();render()}
+function openTask(t=null){
+editing=t?.id||null;modalTitle.textContent=t?'تعديل المهمة':'إضافة مهمة';
+taskName.value=t?.name||'';taskTime.value=t?.time||'';taskDetails.value=t?.details||'';
+modal.classList.remove('hidden');
+}
+function closeModal(){modal.classList.add('hidden')}
+function saveTask(){
+let name=taskName.value.trim();if(!name){alert('اكتب اسم المهمة');return}
+let s=schedule();data.custom=data.custom||{};data.custom[s]=data.custom[s]||[];
+let t={id:editing||'c'+Date.now(),name,time:taskTime.value,details:taskDetails.value};
+let old=tasks().find(x=>x.id===editing);
+if(old?.base){data.overrides=data.overrides||{};data.overrides[s]=data.overrides[s]||{};data.overrides[s][editing]=t}
+else if(editing){let i=data.custom[s].findIndex(x=>x.id===editing);if(i>=0)data.custom[s][i]=t}
+else data.custom[s].push(t);
+save();closeModal();render();
+}
+function deleteTask(id){
+if(!confirm('هل تريد حذف المهمة؟'))return;
+let s=schedule(),t=tasks().find(x=>x.id===id);
+if(t?.base){data.deleted=data.deleted||{};data.deleted[s]=data.deleted[s]||[];data.deleted[s].push(id)}
+else data.custom[s]=(data.custom[s]||[]).filter(x=>x.id!==id);
+save();render();
+}
+function tab(id){
+['today','prayers','calendar','reports','history','profile','settings'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
+if(id==='profile'){pName.value=data.profile?.name||'';pAge.value=data.profile?.age||'';pBio.value=data.profile?.bio||''}
+}
+function renderPrayer(){
+let box=document.getElementById('prayerList');box.innerHTML='';
+data.prayers=data.prayers||{};
+prayers.forEach(p=>{
+let div=document.createElement('div');div.className='prayer';
+let title=document.createElement('h3');title.textContent='صلاة '+p;div.append(title);
+let names=['السنة القبلية','السنة البعدية'];
+names.forEach(n=>{
+let id=p+n,checked=!!data.prayers[id];
+let label=document.createElement('label');label.className='row';
+let c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=checked;
+c.onchange=()=>{data.prayers[id]=c.checked;save()};
+label.append(c,document.createTextNode(n));div.append(label);
+});
+box.append(div);
+});
+}
+function renderReports(){
+let en=entry(),arr=tasks();
+let done=arr.filter(t=>en[t.id]?.status==='done').length;
+let partial=arr.filter(t=>en[t.id]?.status==='partial').length;
+let failed=arr.filter(t=>en[t.id]?.status==='failed').length;
+todayReport.textContent=`المنجزة: ${done} — الجزئية: ${partial} — غير المنجزة: ${failed}`;
+let keys=Object.keys(data.entries||{}).sort().slice(-7),w=[0,0,0];
+keys.forEach(k=>Object.values(data.entries[k]||{}).forEach(e=>{if(e.status==='done')w[0]++;if(e.status==='partial')w[1]++;if(e.status==='failed')w[2]++}));
+weekReport.textContent=`المنجزة: ${w[0]} — الجزئية: ${w[1]} — غير المنجزة: ${w[2]}`;
+let month=key().slice(0,7),m=[0,0,0];
+Object.keys(data.entries||{}).filter(k=>k.startsWith(month)).forEach(k=>Object.values(data.entries[k]||{}).forEach(e=>{if(e.status==='done')m[0]++;if(e.status==='partial')m[1]++;if(e.status==='failed')m[2]++}));
+monthReport.textContent=`المنجزة: ${m[0]} — الجزئية: ${m[1]} — غير المنجزة: ${m[2]}`;
+}
+function renderHistory(){
+let el=document.getElementById('historyList');el.innerHTML='';
+let keys=Object.keys(data.entries||{}).sort().reverse();
+if(!keys.length){el.textContent='لا توجد سجلات بعد';return}
+keys.forEach(k=>{
+let d=document.createElement('div');d.className='task';
+let vals=Object.values(data.entries[k]||{});
+d.textContent=k+' — تم: '+vals.filter(x=>x.status==='done').length+' — جزئي: '+vals.filter(x=>x.status==='partial').length+' — لم يتم: '+vals.filter(x=>x.status==='failed').length;
+el.append(d);
+});
+}
+function renderCalendar(){
+let y=calDate.getFullYear(),m=calDate.getMonth();
+monthTitle.textContent=calDate.toLocaleDateString('ar',{month:'long',year:'numeric'});
+let grid=document.getElementById('calendarGrid');grid.innerHTML='';
+let count=new Date(y,m+1,0).getDate();
+for(let i=1;i<=count;i++){
+let b=document.createElement('button');b.className='alt';b.textContent=i;
+b.onclick=()=>{let k=key(new Date(y,m,i));selectedDay.textContent='اليوم المحدد: '+k+' — '+(data.entries?.[k]?Object.keys(data.entries[k]).length+' مهام مسجلة':'لا توجد سجلات');};
+grid.append(b);
+}
+}
+function monthMove(n){calDate.setMonth(calDate.getMonth()+n);renderCalendar()}
+function saveProfile(){data.profile={name:pName.value,age:pAge.value,bio:pBio.value};save();alert('تم حفظ الملف الشخصي')}
+function theme(){document.body.classList.toggle('dark');data.dark=document.body.classList.contains('dark');save()}
+function savePin(){let p=pin.value.trim();if(p&&!/^\d{4,8}$/.test(p)){alert('الرمز من ٤ إلى ٨ أرقام');return}data.pin=p;save();alert('تم حفظ الإعداد')}
+function backup(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='injaz-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restore(){
+let f=restoreFile.files[0];if(!f){alert('اختر ملف النسخة الاحتياطية');return}
+let r=new FileReader();r.onload=()=>{
+try{let old=JSON.parse(r.result);if(!confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. هل تريد المتابعة؟'))return;data=old;save();location.reload()}
+catch(e){alert('الملف غير صالح')}
+};r.readAsText(f);
+}
+function exportCSV(){
+let rows=[['التاريخ','معرف المهمة','الحالة','التفاصيل']];
+Object.keys(data.entries||{}).forEach(k=>Object.entries(data.entries[k]||{}).forEach(([id,e])=>rows.push([k,id,e.status,e.reason||''])));
+let csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='injaz-records.csv';a.click();URL.revokeObjectURL(a.href);
+}
+(function init(){
+if(data.dark)document.body.classList.add('dark');
+data.types=data.types||{};
+if(!data.types[key()])data.types[key()]='regular';
+render();
+})();
+</script>
+</body>
+</html>
